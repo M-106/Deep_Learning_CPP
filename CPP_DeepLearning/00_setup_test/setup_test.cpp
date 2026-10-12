@@ -1,3 +1,6 @@
+// -----------
+// > Imports <
+// -----------
 #include "setup_test.h"
 
 #include <iostream>
@@ -17,6 +20,8 @@
 
 // ONNX
 #include <onnxruntime_cxx_api.h>
+// #include <onnx/onnx_pb.h>
+
 
 
 // -------------
@@ -40,7 +45,8 @@ static void check_torch_environment() {
         std::cout << "[Torch] CUDA Device Count: " << device_count << "\n";
 
         for (int i = 0; i < device_count; ++i) {
-            torch::Device device(torch::kCUDA, static_cast<c10::DeviceIndex>(i));
+            // torch::Device device(torch::kCUDA, static_cast<c10::DeviceIndex>(i));
+            torch::Device device(torch::kCUDA, i);
 
             // Create a small tensor directly on GPU to verify memory allocation & execution
             torch::Tensor tensor = torch::ones({ 2, 3 }, torch::dtype(torch::kFloat32).device(device));
@@ -48,7 +54,8 @@ static void check_torch_environment() {
             // Fetch device properties using c10::cuda
             std::string device_name = "NVIDIA CUDA Device";
 #if defined(USE_CUDA) || defined(TORCH_USE_CUDA)
-            auto props = c10::cuda::get_device_properties(static_cast<c10::DeviceIndex>(i));
+            // auto props = c10::cuda::get_device_properties(static_cast<c10::DeviceIndex>(i));
+            auto props = c10::cuda::get_device_properties(i);
             if (props) {
                 device_name = props->name;
             }
@@ -65,6 +72,7 @@ static void check_torch_environment() {
     }
     std::cout << "\n";
 }
+
 
 static void check_tensorflow_environment() {
     std::cout << "========================================\n";
@@ -124,6 +132,7 @@ static void check_tensorflow_environment() {
     std::cout << "\n";
 }
 
+
 void check_onnx_environment() {
     std::cout << "========================================\n";
     std::cout << "       Checking ONNX Runtime Setup      \n";
@@ -148,6 +157,19 @@ void check_onnx_environment() {
     std::cout << "\n";
 }
 
+/*
+void check_onnx_environment() {
+    std::cout << "========================================\n";
+    std::cout << "        Checking ONNX Model Setup       \n";
+    std::cout << "========================================\n";
+
+    // Verify protobuf initialization for ONNX
+    GOOGLE_PROTOBUF_VERIFY_VERSION;
+    std::cout << "[ONNX] C++ API initialized successfully!\n";
+    std::cout << "[ONNX] Protobuf version used by ONNX: " << GOOGLE_PROTOBUF_VERSION << "\n\n";
+}*/
+
+
 
 // -------------
 // > Executive <
@@ -164,6 +186,7 @@ bool run_environment_checks() {
         return false;
     }
 }
+
 
 int main() {
     std::cout << "Starting Deep Learning Environment Verification...\n\n";
